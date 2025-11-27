@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Análise de Queimadas e Focos de Calor - INPE</title>
+    <meta name="description" content="Proposta de Arquitetura de Dados para o Sistema de Análise de Queimadas e Focos de Calor do INPE - Defesa Civil Nacional">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-overlay"></div>
+        <div class="container hero-content">
+            <span class="badge">Defesa Civil Nacional</span>
+            <h1 class="hero-title">Sistema de Análise de Queimadas e Focos de Calor</h1>
+            <p class="hero-subtitle">Proposta de Arquitetura de Dados para Monitoramento e Prevenção de Incêndios Florestais</p>
+            <div class="hero-meta">
+                <span>📍 Instituto Nacional de Pesquisas Espaciais (INPE)</span>
+                <span>👥 Filipe Sampaio, Rafael Meireles, Thiago Leal</span>
+                <span>📅 26 de Novembro de 2025</span>
+            </div>
+            <div class="hero-cta">
+                <a href="#arquitetura" class="btn btn-primary">Ver Arquitetura</a>
+                <a href="#dados" class="btn btn-secondary">Explorar Dados</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🔥</div>
+                    <div class="stat-number" id="totalFocos">105,182</div>
+                    <div class="stat-label">Focos de Calor Registrados</div>
+                    <div class="stat-period">Jan - Nov 2025</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🌳</div>
+                    <div class="stat-number">7</div>
+                    <div class="stat-label">Biomas Monitorados</div>
+                    <div class="stat-period">Brasil</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⏱️</div>
+                    <div class="stat-number">3h</div>
+                    <div class="stat-label">Atualização em Tempo Real</div>
+                    <div class="stat-period">Streaming</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-number">1998</div>
+                    <div class="stat-label">Dados Históricos Desde</div>
+                    <div class="stat-period">27 anos de histórico</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contexto Section -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Contexto e Fundamentação</h2>
+            
+            <div class="content-grid">
+                <div class="content-card">
+                    <h3>🎯 Cenário de Negócio</h3>
+                    <p>O Brasil, com seus vastos biomas, enfrenta anualmente períodos críticos de fogo, exigindo uma capacidade de <strong>monitoramento e previsão extremamente ágil</strong> por parte da Defesa Civil Nacional.</p>
+                    <p>O problema central é transformar a grande quantidade de dados de detecção de focos de calor, fornecidos pelo INPE através do sistema <strong>TerraBrasilis</strong>, em <strong>inteligência geoespacial acionável</strong> para prevenção e combate.</p>
+                </div>
+                
+                <div class="content-card highlight">
+                    <h3>🎯 Objetivos do Sistema</h3>
+                    <ul>
+                        <li><strong>Monitorar</strong> a evolução de queimadas em tempo quase real (a cada 3 horas)</li>
+                        <li><strong>Prever</strong> a propagação do fogo, cruzando focos de calor com dados de risco de fogo e bioma</li>
+                        <li><strong>Alertar</strong> municípios e equipes de campo sobre novos focos e áreas de alto risco</li>
+                        <li><strong>Analisar</strong> padrões históricos (desde 1998) para otimizar a alocação de recursos</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="domains-table">
+                <h3>Domínios de Dados</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Domínio</th>
+                            <th>Descrição</th>
+                            <th>Dados Chave do INPE</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Monitoramento de Focos de Calor</strong></td>
+                            <td>Dados de detecção de incêndios por satélite, essenciais para a resposta imediata</td>
+                            <td>Coordenadas GPS, Data/Hora, Satélite, FRP (Poder Radiativo do Fogo)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Geoespacial e Ambiental</strong></td>
+                            <td>Informações sobre o local do foco, cruciais para a análise de risco e propagação</td>
+                            <td>Bioma, Município, Estado, Dia Sem Chuva, Risco de Fogo</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Climático</strong></td>
+                            <td>Dados meteorológicos associados ao foco, usados para modelagem de risco</td>
+                            <td>Precipitação (acumulada), Risco de Fogo</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Arquitetura Section -->
+    <section class="section section-dark" id="arquitetura">
+        <div class="container">
+            <h2 class="section-title">Diagrama de Arquitetura de Alto Nível</h2>
+            <p class="section-subtitle">Visão completa do ciclo de vida dos dados - da ingestão à disponibilização</p>
+            
+            <div class="architecture-diagram">
+                <pre class="mermaid">
+graph TB
+    subgraph Fontes["🌐 Fontes de Dados"]
+        INPE["📡 INPE TerraBrasilis<br/>Focos de Calor<br/>Atualização: 3h"]
+        IBGE["🗺️ IBGE<br/>Limites Municipais"]
+        S2ID["📋 S2ID<br/>Histórico Desastres"]
+    end
+    
+    subgraph Ingestao["⚡ Camada de Ingestão"]
+        Kafka["Apache Kafka<br/>Message Queue"]
+        NiFi["Apache NiFi<br/>Coleta API/FTP"]
+        Airflow["Apache Airflow<br/>Orquestração"]
+        Airbyte["Airbyte<br/>Replicação"]
+    end
+    
+    subgraph Storage["💾 Data Lakehouse"]
+        subgraph Lake["Data Lake (S3/ADLS)"]
+            Bronze["🟤 Bronze Layer<br/>Dados Brutos<br/>CSV, GeoJSON"]
+            Silver["⚪ Silver Layer<br/>Enriquecido Geoespacial<br/>Parquet/Delta"]
+        end
+        subgraph Warehouse["Data Warehouse (BigQuery)"]
+            Gold["🟡 Gold Layer<br/>Modelagem de Risco<br/>Agregado & Curado"]
+        end
+    end
+    
+    subgraph Transform["⚙️ Camada de Transformação"]
+        Spark["Apache Spark<br/>Processamento Geoespacial<br/>GeoSpark"]
+        dbt["dbt<br/>Modelagem de Risco<br/>SQL Transforms"]
+    end
+    
+    subgraph Serving["🎯 Disponibilização"]
+        BI["📊 BI/GIS<br/>Tableau, ArcGIS<br/>Dashboards"]
+        API["🚨 APIs RESTful<br/>Alertas SMS/App<br/>Tempo Real"]
+        ML["🤖 Modelos ML<br/>Previsão Propagação<br/>MLOps"]
+    end
+    
+    INPE --> |Streaming<br/>3h| NiFi
+    NiFi --> Kafka
+    Kafka --> |Real-time| Bronze
+    
+    IBGE --> Airflow
+    S2ID --> Airbyte
+    Airflow --> |Batch<br/>Diário| Bronze
+    Airbyte --> Bronze
+    
+    Bronze --> Spark
+    Spark --> |Enriquecimento<br/>Geoespacial| Silver
+    
+    Silver --> dbt
+    dbt --> |Agregação<br/>& Modelagem| Gold
+    
+    Gold --> BI
+    Gold --> ML
+    
+    Spark --> |Alerta<br/>Tempo Real| API
+    
+    style INPE fill:#ff6b6b,stroke:#c92a2a,color:#fff
+    style Kafka fill:#231f20,stroke:#231f20,color:#fff
+    style Bronze fill:#8b4513,stroke:#654321,color:#fff
+    style Silver fill:#c0c0c0,stroke:#808080,color:#000
+    style Gold fill:#ffd700,stroke:#ffb700,color:#000
+    style API fill:#ff4757,stroke:#ee5a6f,color:#fff
+    style ML fill:#5f27cd,stroke:#341f97,color:#fff
+                </pre>
+            </div>
+
+            <div class="architecture-layers">
+                <div class="layer-card">
+                    <div class="layer-number">01</div>
+                    <h4>Fontes de Dados</h4>
+                    <p><strong>INPE TerraBrasilis:</strong> Alto volume (milhões/ano), Alta velocidade (3h)</p>
+                    <p><strong>Dados Geoespaciais:</strong> IBGE, ICMBio - Atualização periódica</p>
+                    <p><strong>S2ID:</strong> Histórico de desastres em batch</p>
+                </div>
+                
+                <div class="layer-card">
+                    <div class="layer-number">02</div>
+                    <h4>Ingestão</h4>
+                    <p><strong>Streaming:</strong> Kafka + NiFi para focos de calor em tempo real</p>
+                    <p><strong>Batch:</strong> Airflow + Airbyte para dados históricos e de apoio</p>
+                </div>
+                
+                <div class="layer-card">
+                    <div class="layer-number">03</div>
+                    <h4>Armazenamento</h4>
+                    <p><strong>Bronze:</strong> Dados brutos do INPE (CSV/GeoJSON)</p>
+                    <p><strong>Silver:</strong> Enriquecido com georreferenciamento validado</p>
+                    <p><strong>Gold:</strong> Agregado por bioma, município - Pronto para BI/ML</p>
+                </div>
+                
+                <div class="layer-card">
+                    <div class="layer-number">04</div>
+                    <h4>Transformação</h4>
+                    <p><strong>Spark:</strong> Processamento Big Data geoespacial (GeoSpark)</p>
+                    <p><strong>dbt:</strong> Modelagem de Risco de Propagação</p>
+                </div>
+                
+                <div class="layer-card">
+                    <div class="layer-number">05</div>
+                    <h4>Disponibilização</h4>
+                    <p><strong>BI/GIS:</strong> Dashboards para análise de tendências</p>
+                    <p><strong>APIs:</strong> Alertas imediatos via SMS/App</p>
+                    <p><strong>ML:</strong> Previsão de propagação 24-48h</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dados Section -->
+    <section class="section" id="dados">
+        <div class="container">
+            <h2 class="section-title">Exploração de Dados - Janeiro a Novembro 2025</h2>
+            <p class="section-subtitle">Análise de 105,182 focos de calor registrados pelo INPE</p>
+            
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3>Focos por Bioma</h3>
+                    <canvas id="biomaChart"></canvas>
+                </div>
+                
+                <div class="chart-card">
+                    <h3>Evolução Temporal (Primeiros 1000 registros)</h3>
+                    <canvas id="timelineChart"></canvas>
+                </div>
+                
+                <div class="chart-card">
+                    <h3>Top 10 Estados</h3>
+                    <canvas id="estadoChart"></canvas>
+                </div>
+                
+                <div class="chart-card">
+                    <h3>Distribuição de Risco de Fogo</h3>
+                    <canvas id="riscoChart"></canvas>
+                </div>
+            </div>
+
+            <div class="data-insights">
+                <div class="insight-card">
+                    <span class="insight-icon">🌳</span>
+                    <div class="insight-content">
+                        <h4>Amazônia em Foco</h4>
+                        <p>A Amazônia concentra o maior número de focos de calor, exigindo monitoramento intensivo</p>
+                    </div>
+                </div>
+                <div class="insight-card">
+                    <span class="insight-icon">⚠️</span>
+                    <div class="insight-content">
+                        <h4>Alto Risco</h4>
+                        <p>Muitas regiões apresentam risco de fogo elevado (>0.9), necessitando atenção especial</p>
+                    </div>
+                </div>
+                <div class="insight-card">
+                    <span class="insight-icon">📍</span>
+                    <div class="insight-content">
+                        <h4>Distribuição Nacional</h4>
+                        <p>Focos distribuídos em todos os estados, com concentração no Norte e Nordeste</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Casos de Uso -->
+    <section class="section section-dark">
+        <div class="container">
+            <h2 class="section-title">Casos de Uso</h2>
+            
+            <div class="use-cases">
+                <div class="use-case-card">
+                    <div class="use-case-number">01</div>
+                    <h3>🚨 Alerta de Novo Foco em Área Crítica</h3>
+                    <p class="use-case-desc"><strong>Tempo Real:</strong> Detectar novo foco de calor e cruzar com áreas de alto risco (reservas indígenas, áreas urbanas) para emitir alerta imediato.</p>
+                    <div class="use-case-flow">
+                        <span>Foco Detectado</span>
+                        <span>→</span>
+                        <span>Kafka</span>
+                        <span>→</span>
+                        <span>Spark</span>
+                        <span>→</span>
+                        <span>API</span>
+                        <span>→</span>
+                        <span>SMS/App</span>
+                    </div>
+                </div>
+                
+                <div class="use-case-card">
+                    <div class="use-case-number">02</div>
+                    <h3>📊 Dashboard de Tendências por Bioma</h3>
+                    <p class="use-case-desc"><strong>Análise Histórica:</strong> Painel de BI comparando incidência de focos por bioma e município desde 1998, avaliando eficácia de políticas.</p>
+                    <div class="use-case-flow">
+                        <span>Dados Históricos</span>
+                        <span>→</span>
+                        <span>Batch</span>
+                        <span>→</span>
+                        <span>Gold Layer</span>
+                        <span>→</span>
+                        <span>Power BI</span>
+                    </div>
+                </div>
+                
+                <div class="use-case-card">
+                    <div class="use-case-number">03</div>
+                    <h3>🤖 Previsão de Propagação (ML)</h3>
+                    <p class="use-case-desc"><strong>Machine Learning:</strong> Modelo preditivo usando FRP e dados climáticos para prever probabilidade de grandes incêndios nas próximas 24-48h.</p>
+                    <div class="use-case-flow">
+                        <span>Gold Layer</span>
+                        <span>→</span>
+                        <span>Spark ML</span>
+                        <span>→</span>
+                        <span>Modelo</span>
+                        <span>→</span>
+                        <span>API Previsão</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Governança -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Governança e Qualidade de Dados</h2>
+            
+            <div class="governance-grid">
+                <div class="governance-card">
+                    <h3>🔒 Governança</h3>
+                    <ul>
+                        <li><strong>Catálogo:</strong> AWS Glue Data Catalog / Apache Atlas</li>
+                        <li><strong>Compliance:</strong> LGPD para cruzamento com dados demográficos</li>
+                        <li><strong>Linhagem:</strong> Rastreamento desde detecção até risco final</li>
+                    </ul>
+                </div>
+                
+                <div class="governance-card">
+                    <h3>✅ Qualidade</h3>
+                    <div class="quality-dimensions">
+                        <div class="quality-item">
+                            <strong>Completude</strong>
+                            <p>Latitude/Longitude obrigatórios</p>
+                        </div>
+                        <div class="quality-item">
+                            <strong>Consistência</strong>
+                            <p>Data não pode ser anterior ao satélite</p>
+                        </div>
+                        <div class="quality-item">
+                            <strong>Acurácia</strong>
+                            <p>FRP dentro de intervalo físico razoável</p>
+                        </div>
+                        <div class="quality-item">
+                            <strong>Conformidade</strong>
+                            <p>Coordenadas dentro dos limites do Brasil</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="governance-card">
+                    <h3>📈 Monitoramento</h3>
+                    <p><strong>Ferramentas:</strong> Prometheus, Grafana, CloudWatch</p>
+                    <p><strong>Métricas:</strong></p>
+                    <ul>
+                        <li>Latência de ingestão &lt; 1 hora</li>
+                        <li>Taxa de focos válidos > 95%</li>
+                        <li>Detecção de anomalias (picos/quedas)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Sobre o Projeto</h4>
+                    <p>Proposta de Arquitetura de Dados para o Sistema de Análise de Queimadas e Focos de Calor do Instituto Nacional de Pesquisas Espaciais (INPE).</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Autores</h4>
+                    <p>Filipe Sampaio<br>Rafael Meireles<br>Thiago Leal</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Organização</h4>
+                    <p>Defesa Civil Nacional<br>26 de Novembro de 2025</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Referências</h4>
+                    <p><a href="https://terrabrasilis.dpi.inpe.br/queimadas/bdqueimadas/" target="_blank">TerraBrasilis INPE</a></p>
+                    <p><a href="https://s2id.mi.gov.br/" target="_blank">S2ID</a></p>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2025 Defesa Civil Nacional. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
